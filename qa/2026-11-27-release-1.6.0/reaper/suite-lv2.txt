@@ -1,6 +1,6 @@
 PASS     loads LV2: Harmonic Compressor Test (OpenGrid) (4->2ch), 31 parameters
-PASS     finite output peak -6.0 dBFS
-PASS     not silent rms -18.9 dBFS
+PASS     finite output peak -4.8 dBFS
+PASS     not silent rms -18.1 dBFS
 PASS     deterministic render repeat differs by -240.0 dB
 PASS     editor opens 1120x813, 0.0% animates by itself
   Algorithm                        audio=ok       visual=ok
@@ -38,4 +38,4 @@ PASS     every parameter changes the sound
 PASS     every parameter is shown in the GUI 
 PASS     state survives save and reopen 
 PASS     editor reopens 5 close/open cycles
-report: /Volumes/Developer/OpenGrid/HarmonicCompressor/plugin/target/openplugin-dev/reaper-1.6.0/report.md
+report: <repo>/plugin/target/openplugin-dev/reaper-1.6.0-main/report.md

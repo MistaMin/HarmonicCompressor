@@ -29,13 +29,13 @@ productsign: Wrote signed product archive to <repo>/plugin/target/release-1.6.0/
 == Submitting installer package to Apple Notary Service ==
 Conducting pre-submission checks for Harmonic-Compressor-1.6.0-macos.pkg and initiating connection to the Apple notary service...
 Submission ID received
-  id: 25aa20b5-d059-41b3-9ad7-e2c9f442cc2c
+  id: 4079a940-8659-4736-a276-9e9f7d5c3d4b
 Successfully uploaded file
-  id: 25aa20b5-d059-41b3-9ad7-e2c9f442cc2c
+  id: 4079a940-8659-4736-a276-9e9f7d5c3d4b
   path: <repo>/plugin/target/release-1.6.0/Harmonic-Compressor-1.6.0-macos.pkg
 Waiting for processing to complete.
 Current status: In Progress...Current status: In Progress....Current status: In Progress.....Current status: Accepted......Processing complete
-  id: 25aa20b5-d059-41b3-9ad7-e2c9f442cc2c
+  id: 4079a940-8659-4736-a276-9e9f7d5c3d4b
   status: Accepted
 
 == Stapling notarization ticket to installer package ==

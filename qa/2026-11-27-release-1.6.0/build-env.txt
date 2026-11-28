@@ -1,10 +1,10 @@
-Build environment of Harmonic Compressor 1.6.0 (2026-11-27)
+Build environment of Harmonic Compressor 1.6.0 (2026-11-28)
 
 machine: arm64, macOS 15.7.5, Xcode 16.0 Build version 16A242d 
 rust: rustc 1.98.0 (88d9e12ae 2026-08-18); cargo 1.98.0 (797e8a9bc 2026-08-05)
 cmake: cmake version 4.4.3
-source: HarmonicCompressor rust-port 0fea632 (clean worktree); plugin/ is unchanged since b88e429
-OpenPluginSDK: 2969ebb AU: an effect with a sidechain starts with its input element, so a host that only reads the count offers it (branch editor-pointer-left: main 07f97e1 plus two commits, f2e8d15 and 2969ebb; not merged)
+source: HarmonicCompressor rust-port 1fa1b11 (clean worktree); plugin/ is unchanged since b88e429
+OpenPluginSDK: main, 247999b Merge pull request #65: an Audio Unit effect's sidechain is there from the start; the macOS editor's hover clears when the pointer leaves
 VST 3 SDK: v3.8.1_build_84
 AudioUnitSDK: AudioUnitSDK-1.4.0
 AAX SDK: 2.8.1
