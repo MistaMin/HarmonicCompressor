@@ -4,7 +4,7 @@
 <repo>/plugin/target/dist-1.6.0/Harmonic Compressor.aaxplugin: satisfies its Designated Requirement
 ==> 2. Applying PACE Eden digital signature via wraptool
 Signing this executable:     ""<repo>/plugin/target/dist-1.6.0/Harmonic Compressor.aaxplugin""
-  to this output location:    ""/private<tmp>/tmp.3a1JrvvaSt/Harmonic Compressor.aaxplugin""
+  to this output location:    ""/private<tmp>/tmp.RmnaKBrunS/Harmonic Compressor.aaxplugin""
   with this wrap config guid: "7EFEC460-D558-11F1-804C-005056928F3B"
 
 Asking the server for wrap data associated with the specified GUID...
@@ -20,10 +20,10 @@ The caller specified a flat file, not a package. Only packages can be wrapped.
 
 Copying the target to a temp folder:
   Target binary: "<repo>/plugin/target/dist-1.6.0/Harmonic Compressor.aaxplugin"
-  Temp location: "<tmp>/87cf77e1-3019-467a-b3f9-d417740c4f41/Harmonic Compressor_signed.aaxplugin"
+  Temp location: "<tmp>/d586f5f8-fcd1-439c-b62f-701e3d94bd7f/Harmonic Compressor_signed.aaxplugin"
 
 Digitally signing the binary:
-  Dsig dest:     "<tmp>/87cf77e1-3019-467a-b3f9-d417740c4f41/Harmonic Compressor_signed.aaxplugin"
+  Dsig dest:     "<tmp>/d586f5f8-fcd1-439c-b62f-701e3d94bd7f/Harmonic Compressor_signed.aaxplugin"
 
 Version 1 signature compatibility is currently enabled (either by default or by
 command-line option '--dsig1-compat on'). Older versions of popular tools such
@@ -37,12 +37,12 @@ Warning! This binary has an invalid existing platform digital signature.
   Regardless, a new signature will be created now, using your specified credentials.
 
 Using this codesign command:
-  /usr/bin/codesign --force --sign Developer ID Application: Marcos Deida (ZQYU67JUBH) --no-strict <tmp>/87cf77e1-3019-467a-b3f9-d417740c4f41/Harmonic Compressor_signed.aaxplugin 
+  /usr/bin/codesign --force --sign Developer ID Application: Marcos Deida (ZQYU67JUBH) --no-strict <tmp>/d586f5f8-fcd1-439c-b62f-701e3d94bd7f/Harmonic Compressor_signed.aaxplugin 
 
 Copying the target to the destination:
-  Target Dest:   "/private<tmp>/tmp.3a1JrvvaSt/Harmonic Compressor.aaxplugin"
+  Target Dest:   "/private<tmp>/tmp.RmnaKBrunS/Harmonic Compressor.aaxplugin"
 
-Successfully signed this executable: "/private<tmp>/tmp.3a1JrvvaSt/Harmonic Compressor.aaxplugin"
+Successfully signed this executable: "/private<tmp>/tmp.RmnaKBrunS/Harmonic Compressor.aaxplugin"
 ==> 3. Verifying PACE Eden digital signature
 Using the default wraptool account for this operation: mistamin
 Performing a "verify" operation...
@@ -64,8 +64,8 @@ The digital signature was verified:
   Signing system release: 24.6.0
   Signing system version: Darwin Kernel Version 24.6.0: Fri Feb 27 19:31:41 PST 2026; root:xnu-11417.140.69.709.8~1/RELEASE_ARM64_T6000
   Signing tool:           WrapInstaller v6.0.2, 7088da2c
-  Date signed GMT:        2026-11-27T22:21:37
-  Date Signed local:      2026-11-27T23:21:37
+  Date signed GMT:        2026-11-28T22:24:46
+  Date Signed local:      2026-11-28T23:24:46
 
 The caller specified a flat file, not a package. Only packages can be wrapped.
 

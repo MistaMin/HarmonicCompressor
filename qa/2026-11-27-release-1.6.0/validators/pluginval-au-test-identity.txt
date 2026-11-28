@@ -13,7 +13,7 @@ lilv_world_add_plugin(): warning: ... and      file:///Library/Audio/Plug-Ins/LV
 lilv_world_add_plugin(): warning: Duplicate plugin <https://github.com/MistaMin/FreEQ>
 lilv_world_add_plugin(): warning: ... found in file://~/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/
 lilv_world_add_plugin(): warning: ... and      file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/ (ignored)
-Random seed: 0x1333124
+Random seed: 0x33090f
 Validation started
 Strictness level: 10
 -----------------------------------------------------------------
@@ -49,7 +49,7 @@ Starting tests in: pluginval / Editor...
 Completed tests in pluginval / Editor
 -----------------------------------------------------------------
 Starting tests in: pluginval / Open editor whilst processing...
-2026-11-27 23:19:08.871 pluginval[89086:2457385] OpenPluginAUViewFactory_Harmonic_Compressor_Test_1_6_0: the Audio Unit has an engine again
+2026-11-28 23:19:57.083 pluginval[751:7561983] OpenPluginAUViewFactory_Harmonic_Compressor_Test_1_6_0: the Audio Unit has an engine again
 Completed tests in pluginval / Open editor whilst processing
 -----------------------------------------------------------------
 Starting tests in: pluginval / Audio processing...
@@ -113,7 +113,7 @@ Testing with sample rate [96000] and block size [1024] and sub-block size [32]
 Completed tests in pluginval / Automation
 -----------------------------------------------------------------
 Starting tests in: pluginval / Editor Automation...
-2026-11-27 23:19:13.555 pluginval[89086:2457385] OpenPluginAUViewFactory_Harmonic_Compressor_Test_1_6_0: the Audio Unit has an engine again
+2026-11-28 23:20:35.047 pluginval[751:7561983] OpenPluginAUViewFactory_Harmonic_Compressor_Test_1_6_0: the Audio Unit has an engine again
 Completed tests in pluginval / Editor Automation
 -----------------------------------------------------------------
 Starting tests in: pluginval / Automatable Parameters...
@@ -123,7 +123,7 @@ Starting tests in: pluginval / Parameters...
 Completed tests in pluginval / Parameters
 -----------------------------------------------------------------
 Starting tests in: pluginval / Background thread state...
-2026-11-27 23:19:27.345 pluginval[89086:2457385] OpenPluginAUViewFactory_Harmonic_Compressor_Test_1_6_0: the Audio Unit has an engine again
+2026-11-28 23:20:48.002 pluginval[751:7561983] OpenPluginAUViewFactory_Harmonic_Compressor_Test_1_6_0: the Audio Unit has an engine again
 Completed tests in pluginval / Background thread state
 -----------------------------------------------------------------
 Starting tests in: pluginval / Parameter thread safety...

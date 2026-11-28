@@ -15,12 +15,12 @@ Component Version: 1.6.0 (0x10600)
 --------------------------------------------------
 TESTING OPEN TIMES:
 COLD:
-Time to open AudioUnit:         1340.079 ms
+Time to open AudioUnit:         3837.337 ms
 WARM:
-Time to open AudioUnit:         1151.572  ms
+Time to open AudioUnit:         3472.918  ms
 This AudioUnit is a version 2 implementation.
 FIRST TIME:
-Time for initialization:        178.086 ms
+Time for initialization:        896.632 ms
 
 * * PASS
 --------------------------------------------------

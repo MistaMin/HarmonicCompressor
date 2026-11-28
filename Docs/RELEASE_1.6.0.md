@@ -38,8 +38,6 @@ An earlier version is replaced in place.
 
 The installer is signed with a Developer ID, notarized by Apple and stapled. Every plug-in is Developer ID signed with the hardened runtime, and the AAX is PACE Eden signed for Pro Tools. No Standalone app is included.
 
-The release is also available through the OpenGrid Plugin Manager.
-
 ## Checks this build passed
 
 - The plugin's test list on the release commit: realtime lint, clippy, unit tests, the full conformance kit at every sample rate from 22.05 to 384 kHz, host-behaviour tests, a soak over 200 seeds, strict fuzzing and a benchmark against the stored baseline.
@@ -63,6 +61,6 @@ The release is also available through the OpenGrid Plugin Manager.
 
 ## Files
 
-- `Harmonic-Compressor-1.6.0-macos.pkg` (14,413,832 bytes) and `.sha256`
+- `Harmonic-Compressor-1.6.0-macos.pkg` (14,413,843 bytes) and `.sha256`
 - `HarmonicCompressor-1.6.0-User-Manual.pdf` and `.sha256`
 - `opengrid-manifest.json` (Plugin Manager manifest)
