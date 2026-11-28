@@ -6,8 +6,7 @@ name: native-builds
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
-    branches: [rust-port]
+    branches: [master]
     paths: ['.github/workflows/native-builds.yml', 'Scripts/windows.iss', 'plugin/**', 'VERSION']
 permissions:
   contents: read
