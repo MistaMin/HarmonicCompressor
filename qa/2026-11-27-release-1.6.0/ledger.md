@@ -17,7 +17,7 @@ Not released: nothing is tagged, uploaded or staged in `Release Binaries/`.
 | ID | Item | Evidence | Status |
 |---|---|---|---|
 | R1 | Version 1.6.0 in `plugin/Cargo.toml`, `VERSION`, bundle plists, README, manual | `PluginInfo` reads the crate version; AU `CFBundleShortVersionString` 1.6.0, component version 67072 (1.5.3: 66819); `Scripts/build_installer.sh` stops when `VERSION` and the crate differ | verified |
-| R2 | Latest OpenPluginSDK | `main` was `07f97e1` on 2026-11-27 (fetched); the build uses branch `editor-pointer-left` `2969ebb` = that `main` plus two commits (below). Local branch, not pushed or merged | verified; the merge is the owner's |
+| R2 | Latest OpenPluginSDK | `main` was `07f97e1` on 2026-11-27 (fetched); the build uses branch `editor-pointer-left` `2969ebb` = that `main` plus two commits (below). 2026-11-28: `main` moved to `1777483` (pull request #64: the conformance kit's output bound warns and no longer fails; test kit and documents only, nothing linked into the plugin). The two commits were rebased onto it and merged as pull request #65, CI 20 of 20: `main` is `247999b`. The plugin needs no change; its full tier on that tree (plugin `cb38543`, SDK `37fc45e`, the same tree as `247999b`): 6 passed, 0 failed (`commit-test/sdk-main-247999b-full.txt`). The installer was not rebuilt: from `2969ebb` to `247999b` only the test kit and documents differ | verified; the shipped binaries are the build on `2969ebb` |
 | R3 | Audio Unit external sidechain (owner: "AU needs an external sidechain") | SDK `2969ebb`: an effect with a sidechain layout starts with two input elements, the second named "Sidechain" (before: one, until a host set the count). SDK proofs `au_*` 11 of 11, with a new check of the count. auval: "Input Scope Bus Configuration: Default Bus Count:2", "Bus Name: Sidechain", `AU VALIDATION SUCCEEDED` (`validators/auval-test-identity.txt`); pluginval AU lists two stereo input buses | verified (auval, pluginval, REAPER); not in Logic |
 | R4 | External sidechain in every format | REAPER 7.80, `sidechain/reaper_sidechain.py`: a key on the plugin's second input, a steady tone on the main input; the output drops 38 dB during each burst and returns between them, and no key reaches the output, equal in AU, VST3, CLAP and LV2 (`sidechain/reaper.txt`). AAX: the built bundle's description, read through Avid's host layer, has `AAX_eProperty_SupportsSideChainInput` = 1 on the mono and on the stereo component (`validators/aax-description-1.6.0.txt`); AAX Validator `describe_validation` PASS | verified in four formats; AAX declared and validated, its key input not exercised in a host (needs Pro Tools) |
 | R5 | Manual matches the code | `Docs/UserManual.md`: meters (PPM, RMS, VU), whole steps, sidechain per format, latency per oversampling setting (measured: 0; 3, 4, 5; 65, 71, 73 samples), sessions from 1.5.x, AAX without AudioSuite. PDF rebuilt, 8 pages looked at | verified |
@@ -57,8 +57,6 @@ controls; `audio: Free Wheeling` and `state: Freewheel` for the LV2 host port). 
 
 ## Not done / needs the owner
 
-- Push and merge the SDK branch `editor-pointer-left` (two commits); the public build instructions in the
-  README work only once it is in the SDK's `main`.
 - Hosts: Pro Tools (the PACE-signed AAX must be installed in the system folder), Logic, Studio One,
   OpenGrid9. The AAX key input is therefore proven only by the shell's description and the validator.
 - auval and a host run under the shipped AU code (needs the `/Library` copy replaced, that is, the

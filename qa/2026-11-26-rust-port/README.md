@@ -2,7 +2,7 @@
 
 `plugin/` is Harmonic Compressor on OpenPluginSDK, in Rust: the DSP was ported on `19fac89`, and since
 2026-11-27 everything is built and checked on the SDK branch `editor-pointer-left` (`2969ebb`: `main`
-`07f97e1` plus two commits, not merged yet: the view tells an editor the pointer left, and an Audio
+`07f97e1` plus two commits, in the SDK's `main` since 2026-11-28 as `247999b`: the view tells an editor the pointer left, and an Audio
 Unit effect starts with its sidechain element). The release QA of 1.6.0 is in
 `qa/2026-11-27-release-1.6.0/`.
 It exports CLAP, LV2 and the SDK's VST3, Audio Unit and AAX shells; all five were built universal
