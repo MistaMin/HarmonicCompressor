@@ -8,7 +8,9 @@ Status: macOS 1.6.0 built, signed, notarized and verified on 2026-11-27 as a sin
 ## Verified
 
 - Universal arm64/x86_64, macOS 11.0 minimum, VST3, AU, CLAP, LV2, AAX; no Standalone.
-- Built from commit `0fea632` (clean worktree) on OpenPluginSDK `2969ebb`.
+- Built from commit `0fea632` (clean worktree) on OpenPluginSDK `2969ebb`. Both SDK fixes it needs are in
+  the SDK's `main` since 2026-11-28 (`247999b`, pull request #65); the plugin's full tier passes on that
+  `main`, which differs from the build's SDK in the test kit and documents only.
 - Test list on that commit: full tier 6 of 6 passed (realtime lint, clippy, tests, soak, strict fuzz,
   benchmark against the baseline), then the soak at 200 seeds passed.
 - Developer ID signatures with hardened runtime on every format; AAX PACE-signed (product GUID
@@ -25,8 +27,6 @@ Status: macOS 1.6.0 built, signed, notarized and verified on 2026-11-27 as a sin
 
 ## Not done
 
-- OpenPluginSDK: the build uses two commits that are not in the SDK's `main` yet (branch
-  `editor-pointer-left`). The README's build instructions need them merged.
 - Pro Tools (AAX in a host, its key input), Logic, Studio One, OpenGrid9.
 - auval and hosts under the shipped AU code; an upgrade install over 1.5.3; an LV2 session of 1.5.x.
 - VoiceOver pass; editor timings on a quiet machine.
