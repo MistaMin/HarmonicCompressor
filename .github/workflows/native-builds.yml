@@ -1,0 +1,159 @@
+# Windows and Linux builds of Harmonic Compressor (macOS is built on the Mac: qa/2026-11-27-release-1.6.0/build-env.txt).
+# Each job tests the plugin, builds VST3, CLAP and LV2, validates them and keeps the installer (Windows)
+# or the archive (Linux) with its SHA-256 as an artifact. Nothing is published from here.
+# Run by hand: gh workflow run native-builds.yml --ref <branch>
+name: native-builds
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: [rust-port]
+    paths: ['.github/workflows/native-builds.yml', 'Scripts/windows.iss', 'plugin/**', 'VERSION']
+permissions:
+  contents: read
+env:
+  # The revisions the macOS release is built with.
+  OPENPLUGIN_SDK_REF: 247999b364e2dac75458713f44e7f50ac17d7008
+  VST3_SDK_REF: v3.8.1_build_84
+  PLUGINVAL: v1.0.4
+  CLAPVAL: "0.4.1"
+  CARGO_TERM_COLOR: always
+jobs:
+  windows:
+    name: Windows x64 (VST3, CLAP, LV2)
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: hc }
+      - uses: actions/checkout@v4
+        with: { repository: MistaMin/OpenPluginSDK, ref: "${{ env.OPENPLUGIN_SDK_REF }}", path: Dependencies/OpenPluginSDK }
+      - uses: actions/checkout@v4
+        with: { repository: steinbergmedia/vst3sdk, ref: "${{ env.VST3_SDK_REF }}", submodules: recursive, path: vst3sdk }
+      - uses: dtolnay/rust-toolchain@stable
+      # What Scripts/sdk_env.sh writes on a developer's machine; a relative path, so it reads the same on every system.
+      - name: Point cargo at the SDK checkout
+        run: |
+          mkdir -p .cargo
+          printf '[patch.crates-io]\nopenplugin = { path = "Dependencies/OpenPluginSDK/crates/openplugin" }\n' > .cargo/config.toml
+      - name: Tests
+        working-directory: hc/plugin
+        run: cargo test --release
+      - name: Build VST3, CLAP and LV2
+        shell: pwsh
+        run: |
+          $version = (Get-Content hc\VERSION -Raw).Trim()
+          & Dependencies\OpenPluginSDK\scripts\windows\build_plugin.ps1 -ManifestPath hc\plugin\Cargo.toml `
+            -Name 'Harmonic Compressor' -Version $version -Manufacturer OpenGrid -BundleId com.opengrid.harmoniccompressor `
+            -TtlBin lv2_ttl -Tail -Formats 'clap,lv2,vst3' -Vst3Sdk "$env:GITHUB_WORKSPACE\vst3sdk" `
+            -Out "$env:GITHUB_WORKSPACE\out" -WorkDir "$env:GITHUB_WORKSPACE\work"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem -Recurse "$env:GITHUB_WORKSPACE\out" | Select-Object -ExpandProperty FullName
+      - name: Fetch validators
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir validators && cd validators
+          gh release download "$PLUGINVAL" -R Tracktion/pluginval -p pluginval_Windows.zip
+          gh release download "$CLAPVAL" -R free-audio/clap-validator -p '*-windows.zip'
+          # Checked against the fingerprints of the versions named above.
+          echo 'd935c3af0a45c3911ea2e900f4aa5d6709dac82bb485f0c4ce28648ab2cd0c10  clap-validator-0.4.1-127-g152b982-windows.zip' | sha256sum -c -
+          echo 'c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab  pluginval_Windows.zip' | sha256sum -c -
+          for z in *.zip; do 7z x -y "$z" >/dev/null; done
+      - name: pluginval (VST3, strictness 10)
+        run: |
+          pv=$(find validators -name pluginval.exe -print -quit)
+          "$pv" --strictness-level 10 --validate-in-process --timeout-ms 600000 "$PWD/out/Harmonic Compressor.vst3"
+      - name: clap-validator
+        run: |
+          v=$(find validators -type f -name clap-validator.exe -print -quit)
+          "$v" validate --in-process "out/Harmonic Compressor.clap"
+      - name: Installer
+        run: |
+          choco install innosetup -y --no-progress >/dev/null
+          version=$(tr -d '[:space:]' < hc/VERSION)
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "-DVersion=$version" "-DDist=$(cygpath -w "$PWD/out")" \
+            "-DRoot=$(cygpath -w "$PWD/hc")" "-DOut=$(cygpath -w "$PWD/dist")" hc/Scripts/windows.iss
+          cd dist && sha256sum *.exe > "$(ls *.exe).sha256" && cat *.sha256
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-x64, path: dist/* }
+  linux:
+    name: Linux x86_64 (VST3, CLAP, LV2)
+    # 22.04: the oldest supported runner, so the plug-ins need no newer glibc than it has.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: hc }
+      - uses: actions/checkout@v4
+        with: { repository: MistaMin/OpenPluginSDK, ref: "${{ env.OPENPLUGIN_SDK_REF }}", path: Dependencies/OpenPluginSDK }
+      - uses: actions/checkout@v4
+        with: { repository: steinbergmedia/vst3sdk, ref: "${{ env.VST3_SDK_REF }}", submodules: recursive, path: vst3sdk }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Point cargo at the SDK checkout
+        run: |
+          mkdir -p .cargo
+          printf '[patch.crates-io]\nopenplugin = { path = "Dependencies/OpenPluginSDK/crates/openplugin" }\n' > .cargo/config.toml
+      # lv2-dev and sordi: lv2_validate and the specifications it reads. Xvfb: pluginval wants a display.
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libxcb1-dev lv2-dev sordi
+      - name: Tests
+        working-directory: hc/plugin
+        run: cargo test --release
+      - name: Build VST3, CLAP and LV2
+        run: |
+          version=$(tr -d '[:space:]' < hc/VERSION)
+          Dependencies/OpenPluginSDK/scripts/build_plugin_linux.sh --manifest-path hc/plugin/Cargo.toml \
+            --name 'Harmonic Compressor' --version "$version" --manufacturer OpenGrid --ttl-bin lv2_ttl --tail --strip \
+            --formats clap,lv2,vst3 --vst3-sdk "$PWD/vst3sdk" --out "$PWD/out" --work-dir "$PWD/work"
+          find out -maxdepth 4 | sort
+      # lv2_validate skips a file it cannot open and still prints "0 errors", so a skipped file fails too.
+      - name: lv2_validate
+        run: |
+          cd out/HarmonicCompressor.lv2
+          lv2_validate manifest.ttl HarmonicCompressor.ttl 2>&1 | tee "$RUNNER_TEMP/lv2_validate.log"
+          grep -q '^Found 0 errors' "$RUNNER_TEMP/lv2_validate.log"
+          if grep -Eq '^error|Skipping file (manifest|HarmonicCompressor)\.ttl' "$RUNNER_TEMP/lv2_validate.log"; then exit 1; fi
+      - name: Fetch validators
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir validators && cd validators
+          gh release download "$PLUGINVAL" -R Tracktion/pluginval -p pluginval_Linux.zip
+          gh release download "$CLAPVAL" -R free-audio/clap-validator -p '*-ubuntu-22.04.zip'
+          echo '49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90  clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip' | sha256sum -c -
+          echo 'c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352  pluginval_Linux.zip' | sha256sum -c -
+          for z in *.zip; do unzip -oq "$z"; done
+          for t in *.tar.gz; do [ -e "$t" ] && tar -xzf "$t"; done
+      - name: pluginval (VST3, strictness 10)
+        run: |
+          pv=$(find validators -type f -name pluginval -print -quit); chmod +x "$pv"
+          xvfb-run -a "$pv" --strictness-level 10 --validate-in-process --timeout-ms 600000 "$PWD/out/Harmonic Compressor.vst3"
+      - name: clap-validator
+        run: |
+          v=$(find validators -type f -name clap-validator -print -quit); chmod +x "$v"
+          xvfb-run -a "$v" validate --in-process "out/Harmonic Compressor.clap"
+      - name: Package
+        run: |
+          version=$(tr -d '[:space:]' < hc/VERSION)
+          doc=stage/usr/share/doc/harmonic-compressor
+          mkdir -p stage/usr/lib/vst3 stage/usr/lib/clap stage/usr/lib/lv2 "$doc/Licenses/third-party" dist
+          cp -R "out/Harmonic Compressor.vst3" stage/usr/lib/vst3/
+          cp "out/Harmonic Compressor.clap" stage/usr/lib/clap/
+          cp -R out/HarmonicCompressor.lv2 stage/usr/lib/lv2/
+          cp hc/LICENSE "$doc/LICENSE (MIT, source code).txt"
+          cp hc/LICENSE-BINARIES.txt "$doc/ReadMe - License (Freeware).txt"
+          cp hc/THIRD_PARTY_LICENSES.md hc/RELEASE_NOTES.md hc/Docs/UserManual.md "$doc/"
+          # the licences of what is in these binaries (no Audio Unit, no AAX, nothing of the 1.5.x source)
+          for f in OpenPluginSDK-LICENSE-MIT.txt OpenPluginSDK-LICENSE-APACHE.txt VST3-SDK-LICENSE.txt CLAP-LICENSE.txt Rust-crates-LICENSES.txt; do
+            cp "hc/Licenses/third-party/$f" "$doc/Licenses/third-party/"
+          done
+          name="Harmonic-Compressor-$version-linux-x86_64.tar.gz"
+          tar -C stage --owner=0 --group=0 -czf "dist/$name" usr
+          (cd dist && sha256sum "$name" > "$name.sha256" && cat "$name.sha256")
+          tar -tzf "dist/$name"
+          ldd "stage/usr/lib/clap/Harmonic Compressor.clap"
+          objdump -T "stage/usr/lib/clap/Harmonic Compressor.clap" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-x86_64, path: dist/* }
