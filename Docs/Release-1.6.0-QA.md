@@ -20,8 +20,7 @@ Status: macOS 1.6.0 built, signed, notarized and verified on 2026-11-28 as a sin
   `4079a940-8659-4736-a276-9e9f7d5c3d4b`, Accepted), stapled, Gatekeeper accepted.
 - The installer's payload is identical to the validated bundles.
 - On those bundles: clap-validator 34 passed, 0 failed, 0 warnings; pluginval VST3 strictness 10 with
-  editor tests SUCCESS; `lv2_validate` 0 errors; AAX Validator 2024.6 on the PACE-signed AAX: 2 of 6 tests
-  passed and 4 are queued again (another validator on the machine cancelled them).
+  editor tests SUCCESS; `lv2_validate` 0 errors; AAX Validator 2024.6 6/6 PASS on the PACE-signed AAX.
 - On the same source under a test identity: auval and pluginval AU SUCCESS; REAPER 7.80 AU, VST3, CLAP
   and LV2 9/9 each; external sidechain in REAPER in all four.
 - `Harmonic-Compressor-1.6.0-macos.pkg`: 14,413,843 bytes, SHA-256
