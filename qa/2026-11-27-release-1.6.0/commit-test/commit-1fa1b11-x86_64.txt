@@ -1,0 +1,16 @@
+     Running unittests src/lib.rs (target/x86_64-apple-darwin/release/deps/harmonic_compressor-6f0261b2784eff2f)
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.05s
+     Running unittests src/bin/lv2_ttl.rs (target/x86_64-apple-darwin/release/deps/lv2_ttl-313d8198b8f85795)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/conformance.rs (target/x86_64-apple-darwin/release/deps/conformance-3d92d2eb0412543c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 62.28s
+     Running tests/every_param.rs (target/x86_64-apple-darwin/release/deps/every_param-76e5073c990de892)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.91s
+     Running tests/host_behaviour.rs (target/x86_64-apple-darwin/release/deps/host_behaviour-a37fcf09211f15ed)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/meters.rs (target/x86_64-apple-darwin/release/deps/meters-edf785599b9af962)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.77s
+     Running tests/soak.rs (target/x86_64-apple-darwin/release/deps/soak-0478cf9e9ec38a76)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
