@@ -9,29 +9,41 @@
 
 #![allow(non_upper_case_globals, clippy::too_many_arguments)]
 
+#[cfg(any(not(target_os = "macos"), feature = "portable-gfx"))]
+#[path = "gfx_software.rs"]
+mod software;
+#[cfg(any(not(target_os = "macos"), feature = "portable-gfx"))]
+pub use software::{Canvas, Graphics};
+
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 use std::ffi::c_void;
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 use std::ptr::null;
 
 // ---- CoreGraphics, CoreText and CoreFoundation ---------------------------------------------------
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CGPoint {
     pub x: f64,
     pub y: f64,
 }
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 struct CGSize {
     w: f64,
     h: f64,
 }
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 struct CGRect {
     origin: CGPoint,
     size: CGSize,
 }
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 struct CGAffineTransform {
@@ -42,6 +54,7 @@ struct CGAffineTransform {
     tx: f64,
     ty: f64,
 }
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct CFRange {
@@ -49,12 +62,15 @@ struct CFRange {
     length: isize,
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 type Ref = *const c_void;
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn cg_rect(x: f64, y: f64, w: f64, h: f64) -> CGRect {
     CGRect { origin: CGPoint { x, y }, size: CGSize { w, h } }
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[link(name = "CoreFoundation", kind = "framework")]
 unsafe extern "C" {
     fn CFRelease(cf: Ref);
@@ -71,6 +87,7 @@ unsafe extern "C" {
     static kCFTypeDictionaryValueCallBacks: u8;
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[link(name = "CoreGraphics", kind = "framework")]
 unsafe extern "C" {
     static kCGColorSpaceSRGB: Ref;
@@ -120,6 +137,7 @@ unsafe extern "C" {
     fn CGContextSetTextMatrix(c: Ref, t: CGAffineTransform);
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[link(name = "CoreText", kind = "framework")]
 unsafe extern "C" {
     static kCTFontAttributeName: Ref;
@@ -137,11 +155,16 @@ unsafe extern "C" {
     fn CTRunGetAttributes(run: Ref) -> Ref;
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 const PATH_FILL: i32 = 0;
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 const PATH_EO_FILL: i32 = 1;
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 const PATH_STROKE: i32 = 2;
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 const GRADIENT_EXTEND: u32 = 3; // before start and after end
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn cf_string(s: &str) -> Ref {
     unsafe { CFStringCreateWithBytes(null(), s.as_ptr(), s.len() as isize, 0x0800_0100, false) }
 }
@@ -245,6 +268,7 @@ impl Colour {
         let ch = |c: u32| (k * c as f32) as u8 as u32;
         Colour((self.0 & 0xff00_0000) | (ch(self.red()) << 16) | (ch(self.green()) << 8) | ch(self.blue()))
     }
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     fn components(self) -> [f64; 4] {
         [self.red(), self.green(), self.blue(), self.alpha()].map(|c| f64::from(c as f32 / 255.0))
     }
@@ -404,15 +428,18 @@ impl Affine {
     pub fn translated(self, dx: f32, dy: f32) -> Self {
         Affine { m02: self.m02 + dx, m12: self.m12 + dy, ..self }
     }
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     fn scaled(self, sx: f32, sy: f32) -> Self {
         Affine { m00: self.m00 * sx, m01: self.m01 * sx, m02: self.m02 * sx, m10: self.m10 * sy, m11: self.m11 * sy, m12: self.m12 * sy }
     }
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     fn vertical_flip(h: f32) -> Self {
         Affine { m11: -1.0, m12: h, ..Self::IDENTITY }
     }
     pub fn apply(self, x: f32, y: f32) -> (f32, f32) {
         (self.m00 * x + self.m01 * y + self.m02, self.m10 * x + self.m11 * y + self.m12)
     }
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     fn cg(self) -> CGAffineTransform {
         CGAffineTransform {
             a: f64::from(self.m00),
@@ -607,28 +634,35 @@ impl Font {
     pub fn new(height: f32, bold: bool) -> Self {
         Font { height, bold, hscale: 1.0 }
     }
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     fn face(self) -> &'static Face {
         faces(self.bold)
     }
     /// `Font::getHeightInPoints`.
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     fn points(self) -> f32 {
         self.height / (self.face().ascent + self.face().descent)
     }
     /// `Font::getAscent`.
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     fn ascent(self) -> f32 {
         self.face().ascent * (1.0 / (self.face().ascent + self.face().descent)) * self.height
     }
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 struct Face {
     font: Ref, // at 1 pt
     ascent: f32,
     descent: f32,
 }
 // CTFont is immutable and thread-safe.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 unsafe impl Send for Face {}
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 unsafe impl Sync for Face {}
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn faces(bold: bool) -> &'static Face {
     use std::sync::OnceLock;
     static PLAIN: OnceLock<Face> = OnceLock::new();
@@ -645,6 +679,7 @@ fn faces(bold: bool) -> &'static Face {
 
 /// HarfBuzz's horizontal extents (JUCE's "portable" metrics): `hhea` ascender and descender over the
 /// units per em, or `OS/2`'s typographic ones when the font asks for them.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn hhea_extents(font: Ref) -> (f32, f32) {
     let table = |tag: &[u8; 4]| -> Vec<u8> {
         let data = unsafe { CTFontCopyTable(font, u32::from_be_bytes(*tag), 0) };
@@ -665,16 +700,21 @@ fn hhea_extents(font: Ref) -> (f32, f32) {
 }
 
 /// A retained CoreText font, released with the last glyph that uses it.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 struct CtFont(Ref);
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 impl Drop for CtFont {
     fn drop(&mut self) {
         unsafe { CFRelease(self.0) };
     }
 }
 // CTFont is immutable and thread-safe.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 unsafe impl Send for CtFont {}
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 unsafe impl Sync for CtFont {}
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[derive(Clone)]
 struct Glyph {
     id: u16,
@@ -686,6 +726,7 @@ struct Glyph {
 /// The glyphs of one line as HarfBuzz shapes them for JUCE: CoreText's glyphs, fallback fonts and
 /// kerning at the point size, advances from `CTFontGetAdvancesForGlyphs` times the horizontal scale,
 /// held at 1/65536 as `hb_position_t`.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn shape(text: &str, font: Font) -> Vec<Glyph> {
     use std::cell::RefCell;
     use std::collections::HashMap;
@@ -709,6 +750,7 @@ fn shape(text: &str, font: Font) -> Vec<Glyph> {
     glyphs
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn shape_uncached(text: &str, font: Font) -> Vec<Glyph> {
     let mut out = Vec::new();
     if text.is_empty() {
@@ -768,6 +810,7 @@ fn shape_uncached(text: &str, font: Font) -> Vec<Glyph> {
 }
 
 /// Line length without trailing whitespace, as JustifiedText measures it.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn effective_length(glyphs: &[Glyph]) -> f32 {
     let total: f32 = glyphs.iter().map(|g| g.advance).sum();
     let trailing: f32 = glyphs.iter().rev().take_while(|g| g.whitespace).map(|g| g.advance).sum();
@@ -775,12 +818,14 @@ fn effective_length(glyphs: &[Glyph]) -> f32 {
 }
 
 /// A single line: glyphs and the x of each.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 struct Line {
     glyphs: Vec<Glyph>,
     xs: Vec<f32>,
     font: Font,
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn place(glyphs: Vec<Glyph>, anchor: f32, font: Font) -> Line {
     let mut x = anchor;
     let xs = glyphs
@@ -795,6 +840,7 @@ fn place(glyphs: Vec<Glyph>, anchor: f32, font: Font) -> Line {
 }
 
 /// The visible part of a line that does not fit `width`, with an ellipsis (JustifiedText).
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 fn curtail(mut glyphs: Vec<Glyph>, width: f32, font: Font) -> Vec<Glyph> {
     let ellipsis = shape("\u{2026}", font);
     let ellipsis_len = effective_length(&ellipsis);
@@ -829,12 +875,14 @@ pub fn gradient(c1: Colour, x1: f32, y1: f32, c2: Colour, x2: f32, y2: f32) -> G
     Gradient { c1, x1, y1, c2, x2, y2 }
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[derive(Clone, Copy, Debug)]
 enum Fill {
     Colour,
     Gradient(Gradient),
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 #[derive(Clone, Copy)]
 struct SavedState {
     fill: Fill,
@@ -842,6 +890,7 @@ struct SavedState {
 }
 
 /// An offscreen sRGB bitmap and a `juce::Graphics` on it.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 pub struct Canvas {
     ctx: Ref,
     rgb: Ref,
@@ -850,6 +899,7 @@ pub struct Canvas {
     pub height: usize,
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 impl Canvas {
     pub fn new(width: usize, height: usize) -> Self {
         let mut pixels = vec![0u32; width.max(1) * height.max(1)];
@@ -909,6 +959,7 @@ impl Canvas {
     }
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 impl Drop for Canvas {
     fn drop(&mut self) {
         unsafe {
@@ -919,6 +970,7 @@ impl Drop for Canvas {
 }
 
 /// `juce::Graphics` over JUCE's `CoreGraphicsContext`.
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 pub struct Graphics<'a> {
     ctx: Ref,
     rgb: Ref,
@@ -929,6 +981,7 @@ pub struct Graphics<'a> {
     _canvas: std::marker::PhantomData<&'a mut Canvas>,
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 impl Graphics<'_> {
     fn new(ctx: Ref, rgb: Ref, flip_height: f32) -> Self {
         unsafe {
@@ -1351,6 +1404,7 @@ impl Graphics<'_> {
     }
 }
 
+#[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
 impl Drop for Graphics<'_> {
     fn drop(&mut self) {
         while !self.stack.is_empty() {
@@ -1386,6 +1440,7 @@ mod tests {
         assert!((moves[1] - 9.5).abs() < 1e-4);
     }
 
+    #[cfg(all(target_os = "macos", not(feature = "portable-gfx")))]
     #[test]
     fn lucida_grande_is_found() {
         let f = Font::new(10.0, true);

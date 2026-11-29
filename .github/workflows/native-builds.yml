@@ -39,16 +39,33 @@ jobs:
       - name: Tests
         working-directory: hc/plugin
         run: cargo test --release
+      # UIAutomationCore.DLL is the Windows accessibility library the editor's window uses.
       - name: Build VST3, CLAP and LV2
         shell: pwsh
         run: |
           $version = (Get-Content hc\VERSION -Raw).Trim()
           & Dependencies\OpenPluginSDK\scripts\windows\build_plugin.ps1 -ManifestPath hc\plugin\Cargo.toml `
             -Name 'Harmonic Compressor' -Version $version -Manufacturer OpenGrid -BundleId com.opengrid.harmoniccompressor `
-            -TtlBin lv2_ttl -Tail -Formats 'clap,lv2,vst3' -Vst3Sdk "$env:GITHUB_WORKSPACE\vst3sdk" `
+            -TtlBin lv2_ttl -Editor -Tail -AllowLib UIAutomationCore.DLL -Formats 'clap,lv2,vst3' -Vst3Sdk "$env:GITHUB_WORKSPACE\vst3sdk" `
             -Out "$env:GITHUB_WORKSPACE\out" -WorkDir "$env:GITHUB_WORKSPACE\work"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Get-ChildItem -Recurse "$env:GITHUB_WORKSPACE\out" | Select-Object -ExpandProperty FullName
+      - name: Editor window screenshot
+        shell: powershell
+        run: |
+          cargo build --release --manifest-path hc\plugin\Cargo.toml --example gui_window
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force screenshots | Out-Null
+          $win = Start-Process hc\plugin\target\release\examples\gui_window.exe -ArgumentList '25' -PassThru
+          try {
+            Start-Sleep -Seconds 2
+            & Dependencies\OpenPluginSDK\scripts\windows\screenshot.ps1 -Title 'Harmonic Compressor' -WaitSec 15 -Path "$env:GITHUB_WORKSPACE\screenshots\editor-windows.png"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally {
+            if (-not $win.HasExited) { Stop-Process -Id $win.Id -Force -ErrorAction SilentlyContinue }
+          }
+      - uses: actions/upload-artifact@v4
+        with: { name: editor-windows, path: screenshots/editor-windows.png }
       - name: Fetch validators
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -93,11 +110,11 @@ jobs:
         run: |
           mkdir -p .cargo
           printf '[patch.crates-io]\nopenplugin = { path = "Dependencies/OpenPluginSDK/crates/openplugin" }\n' > .cargo/config.toml
-      # lv2-dev and sordi: lv2_validate and the specifications it reads. Xvfb: pluginval wants a display.
+      # lv2-dev and sordi: lv2_validate and the specifications it reads. Xvfb: pluginval and editor capture.
       - name: Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb libxcb1-dev lv2-dev sordi
+          sudo apt-get install -y --no-install-recommends xvfb libxcb1-dev lv2-dev sordi scrot
       - name: Tests
         working-directory: hc/plugin
         run: cargo test --release
@@ -105,9 +122,23 @@ jobs:
         run: |
           version=$(tr -d '[:space:]' < hc/VERSION)
           Dependencies/OpenPluginSDK/scripts/build_plugin_linux.sh --manifest-path hc/plugin/Cargo.toml \
-            --name 'Harmonic Compressor' --version "$version" --manufacturer OpenGrid --ttl-bin lv2_ttl --tail --strip \
+            --name 'Harmonic Compressor' --version "$version" --manufacturer OpenGrid --ttl-bin lv2_ttl --editor --tail --strip \
             --formats clap,lv2,vst3 --vst3-sdk "$PWD/vst3sdk" --out "$PWD/out" --work-dir "$PWD/work"
           find out -maxdepth 4 | sort
+      - name: Editor window screenshot
+        run: |
+          cargo build --release --manifest-path hc/plugin/Cargo.toml --example gui_window
+          mkdir -p screenshots
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" bash -c '
+            hc/plugin/target/release/examples/gui_window 15 &
+            pid=$!
+            sleep 3
+            scrot "$PWD/screenshots/editor-linux.png"
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+          '
+      - uses: actions/upload-artifact@v4
+        with: { name: editor-linux, path: screenshots/editor-linux.png }
       # lv2_validate skips a file it cannot open and still prints "0 errors", so a skipped file fails too.
       - name: lv2_validate
         run: |
@@ -128,11 +159,11 @@ jobs:
       - name: pluginval (VST3, strictness 10)
         run: |
           pv=$(find validators -type f -name pluginval -print -quit); chmod +x "$pv"
-          xvfb-run -a "$pv" --strictness-level 10 --validate-in-process --timeout-ms 600000 "$PWD/out/Harmonic Compressor.vst3"
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" "$pv" --strictness-level 10 --validate-in-process --timeout-ms 600000 "$PWD/out/Harmonic Compressor.vst3"
       - name: clap-validator
         run: |
           v=$(find validators -type f -name clap-validator -print -quit); chmod +x "$v"
-          xvfb-run -a "$v" validate --in-process "out/Harmonic Compressor.clap"
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" "$v" validate --in-process "out/Harmonic Compressor.clap"
       - name: Package
         run: |
           version=$(tr -d '[:space:]' < hc/VERSION)
@@ -145,7 +176,7 @@ jobs:
           cp hc/LICENSE-BINARIES.txt "$doc/ReadMe - License (Freeware).txt"
           cp hc/THIRD_PARTY_LICENSES.md hc/RELEASE_NOTES.md hc/Docs/UserManual.md "$doc/"
           # the licences of what is in these binaries (no Audio Unit, no AAX, nothing of the 1.5.x source)
-          for f in OpenPluginSDK-LICENSE-MIT.txt OpenPluginSDK-LICENSE-APACHE.txt VST3-SDK-LICENSE.txt CLAP-LICENSE.txt Rust-crates-LICENSES.txt; do
+          for f in OpenPluginSDK-LICENSE-MIT.txt OpenPluginSDK-LICENSE-APACHE.txt Apache-2.0.txt GoodLookinDri-LICENSE.txt Inter-OFL-1.1.txt SourceSansPro-OFL-1.1.txt VST3-SDK-LICENSE.txt CLAP-LICENSE.txt Rust-crates-LICENSES.txt; do
             cp "hc/Licenses/third-party/$f" "$doc/Licenses/third-party/"
           done
           name="Harmonic-Compressor-$version-linux-x86_64.tar.gz"

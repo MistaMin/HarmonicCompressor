@@ -8,9 +8,7 @@
 //! (output minus the aligned dry, or minus the aligned untouched input with Auto Gain on) -> output gain.
 
 pub mod dsp;
-#[cfg(target_os = "macos")]
 pub mod editor;
-#[cfg(target_os = "macos")]
 pub mod gfx;
 pub mod multirate;
 pub mod params;
@@ -694,7 +692,6 @@ impl Plugin for HarmonicCompressor {
         Some(state::encode(&self.p, &snapshots, &ui))
     }
 
-    #[cfg(target_os = "macos")]
     fn editor_state(&self) -> Option<openplugin::core::EditorState> {
         Some(self.shared.clone())
     }
@@ -739,15 +736,6 @@ impl Plugin for HarmonicCompressor {
     }
 }
 
-#[cfg(target_os = "macos")]
 openplugin::targets::export_clap!(HarmonicCompressor, editor = editor::make_editor);
-#[cfg(target_os = "macos")]
 openplugin::targets::export_lv2!(HarmonicCompressor, editor = editor::make_editor);
-#[cfg(target_os = "macos")]
 openplugin::targets::export_shell!(HarmonicCompressor, editor = editor::make_editor);
-#[cfg(not(target_os = "macos"))]
-openplugin::targets::export_clap!(HarmonicCompressor);
-#[cfg(not(target_os = "macos"))]
-openplugin::targets::export_lv2!(HarmonicCompressor);
-#[cfg(not(target_os = "macos"))]
-openplugin::targets::export_shell!(HarmonicCompressor);

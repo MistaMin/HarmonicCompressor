@@ -113,7 +113,7 @@ The Compression, Harmonics, Sidechain and Transient modules can be expanded, col
 
 Threshold, Ratio, Knee, Makeup, Input and Output Gain, the four harmonics and the transient Attack and Sustain move in whole steps (1 dB, 1:1, 1 %). Attack, Release and Speed keep their fine steps; Attack and Speed below 1 ms read in microseconds (`500 µs`), and Release from one second reads in seconds (`1.50 s`). A session saved with an earlier version keeps its finer values until you move the control.
 
-Menus open inside the plugin window. Screen readers (VoiceOver) get every control's name and value. The smallest text is 8 pt at the default window size; drag the lower right corner to resize the window.
+Menus open inside the plugin window. Screen readers (VoiceOver on macOS, UI Automation on Windows) get every control's name and value. The smallest text is 8 pt at the default window size; drag the lower right corner to resize the window.
 
 ![Floating Modular Control Windows](harmonic-compressor-modules.png)
 
@@ -131,15 +131,17 @@ Use a host that supports the selected plugin format. Compatibility and validatio
 
 ## System Requirements & Formats
 
-- **macOS:** macOS 11.0 Big Sur or later (Native Apple Silicon arm64 and Intel x86_64 Universal Binary).
+- **macOS:** macOS 11.0 Big Sur or later (Native Apple Silicon arm64 and Intel x86_64 Universal Binary). Formats: VST3, AU, CLAP, LV2, AAX Native (PACE Eden Signed).
+- **Windows:** Windows 10 or later (64-bit x64). Formats: VST3, CLAP, LV2.
+- **Linux:** 64-bit x86_64 Linux (glibc 2.35 or later, X11 or Xwayland). Formats: VST3, CLAP, LV2.
 - **Supported Formats:**
-  - **VST3:** 64-bit compatible host (DAW).
-  - **Audio Units (AU):** 64-bit AUv2 host.
-  - **AAX Native:** Pro Tools 2022+ (PACE Eden Signed), as a real-time insert. There is no AudioSuite version.
-  - **CLAP:** CLAP 1.2+ host.
-  - **LV2:** LV2 compatible host.
+  - **VST3:** 64-bit compatible host (DAW) on macOS, Windows and Linux.
+  - **Audio Units (AU):** 64-bit AUv2 host on macOS.
+  - **AAX Native:** Pro Tools 2022+ on macOS (PACE Eden Signed), as a real-time insert. There is no AudioSuite version.
+  - **CLAP:** CLAP 1.2+ host on macOS, Windows and Linux.
+  - **LV2:** LV2 compatible host on macOS, Windows and Linux.
 - **RAM:** 4 GB minimum (8 GB recommended).
-- **Display:** 1280 x 800 minimum screen resolution (Retina / 4K Ultra-HD supported).
+- **Display:** 1280 x 800 minimum screen resolution (Retina / HiDPI / 4K Ultra-HD supported).
 
 <!-- pagebreak -->
 
