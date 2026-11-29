@@ -25,10 +25,12 @@ Harmonic Compressor is built from two parts with two different licenses:
    source code, with attribution and without warranty.
 
 2. Since version 1.6.0 Harmonic Compressor is built on OpenPluginSDK (MIT or
-   Apache-2.0) and on the format SDKs of Steinberg (VST 3, MIT), Apple
-   (AudioUnitSDK, Apache-2.0) and Avid (AAX, under Avid's developer
-   agreement), with a number of Rust crates. They are NOT covered by the
-   MIT License above. Their licence terms are listed in
+   Apache-2.0), GoodLookinDri (MIT), the format SDKs of Steinberg (VST 3, MIT),
+   Apple (AudioUnitSDK, Apache-2.0, macOS only) and Avid (AAX, under Avid's
+   developer agreement, macOS only), Rust crates (MIT, Apache-2.0, Zlib,
+   BSD-2-Clause, Unlicense, Unicode-3.0), and—on Windows and Linux—the Inter
+   and Source Sans Pro fonts (SIL Open Font License 1.1). They are NOT covered
+   by the MIT License above. Their licence terms are listed in
    THIRD_PARTY_LICENSES.md and given in Licenses/third-party in this same
    folder.
 

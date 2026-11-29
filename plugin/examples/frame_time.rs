@@ -1,25 +1,36 @@
 //! Time per editor frame as the view's 30 Hz timer drives it (tick, damage, render), idle and with
 //! audio running (meters, history and the curve's live dot move every frame).
 //!   cargo run --release --example frame_time -- [scale]
-#[cfg(target_os = "macos")]
 fn main() {
     use harmonic_compressor::HarmonicCompressor;
     use harmonic_compressor::editor::HcEditor;
     use openplugin::core::{Editor, EditorHost};
     use openplugin::prelude::*;
-    // CPU time of this thread: wall time is meaningless on a loaded machine
+    // CPU time of this thread on Unix (wall time is noisy on a loaded machine); wall time on Windows.
+    #[cfg(unix)]
     fn cpu() -> f64 {
-        let mut t = libc_timespec { tv_sec: 0, tv_nsec: 0 };
-        unsafe { clock_gettime(16, &mut t) }; // CLOCK_THREAD_CPUTIME_ID on macOS
+        let mut t = LibcTimespec { tv_sec: 0, tv_nsec: 0 };
+        #[cfg(target_os = "macos")]
+        const CLOCK_THREAD_CPUTIME_ID: u32 = 16;
+        #[cfg(not(target_os = "macos"))]
+        const CLOCK_THREAD_CPUTIME_ID: u32 = 3;
+        unsafe { clock_gettime(CLOCK_THREAD_CPUTIME_ID, &mut t) };
         t.tv_sec as f64 + t.tv_nsec as f64 * 1e-9
     }
+    #[cfg(unix)]
     #[repr(C)]
-    struct libc_timespec {
+    struct LibcTimespec {
         tv_sec: i64,
         tv_nsec: i64,
     }
+    #[cfg(unix)]
     unsafe extern "C" {
-        fn clock_gettime(clock: u32, t: *mut libc_timespec) -> i32;
+        fn clock_gettime(clock: u32, t: *mut LibcTimespec) -> i32;
+    }
+    #[cfg(not(unix))]
+    fn cpu() -> f64 {
+        static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+        START.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()
     }
     let scale: f32 = std::env::args().nth(1).and_then(|s| s.parse().ok()).unwrap_or(2.0);
     let mut plugin = HarmonicCompressor::default();
@@ -60,5 +71,3 @@ fn main() {
         println!("{} {ms:.2} ms CPU per frame at {scale}x", if audio { "audio" } else { "idle " });
     }
 }
-#[cfg(not(target_os = "macos"))]
-fn main() {}

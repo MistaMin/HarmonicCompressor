@@ -1,7 +1,6 @@
-//! Opens the editor in a window of its own (the SDK's Cocoa view, as hosts get it) with decaying tone
+//! Opens the editor in a window of its own (the SDK's platform view, as hosts get it) with decaying tone
 //! bursts running through the engine, and quits after `seconds` (default: stays open).
 //!   cargo run --release --example gui_window -- [seconds]
-#[cfg(target_os = "macos")]
 fn main() {
     use harmonic_compressor::HarmonicCompressor;
     use harmonic_compressor::editor::HcEditor;
@@ -44,7 +43,11 @@ fn main() {
             std::process::exit(0);
         }
     });
-    std::process::exit(openplugin::dri::cocoa::run_window("Harmonic Compressor", Box::new(editor), Some(poll)));
+    #[cfg(target_os = "macos")]
+    let code = openplugin::dri::cocoa::run_window("Harmonic Compressor", Box::new(editor), Some(poll));
+    #[cfg(windows)]
+    let code = openplugin::dri::win32::run_window("Harmonic Compressor", Box::new(editor), Some(poll));
+    #[cfg(target_os = "linux")]
+    let code = openplugin::dri::x11::run_window("Harmonic Compressor", Box::new(editor), Some(poll));
+    std::process::exit(code);
 }
-#[cfg(not(target_os = "macos"))]
-fn main() {}

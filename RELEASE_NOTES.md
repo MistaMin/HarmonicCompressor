@@ -11,13 +11,18 @@
 - Menus open inside the plugin window. The pointer keeps its arrow over the module headers and curve handles. The mouse wheel follows the system's scroll direction.
 - The plugin reports a 0.7 s tail (the harmonics' DC blocker) instead of none. A reset now also clears Red's automatic timing memory.
 
+- **Windows and Linux support:** native 64-bit VST3, CLAP and LV2 builds with the full plugin editor via a portable software drawing backend (using bundled Inter lettering under the SIL Open Font License 1.1).
+
 Changes that can affect a session from 1.5.x:
 
 - Automation of the VST3 host bypass recorded with 1.5.x does not replay (the bypass parameter has a new identifier).
 - An LV2 host session saved with 1.5.x is not expected to restore its settings (the LV2 version now has control ports; not tested).
 - The AAX has no AudioSuite version, and its control-surface page table is generated from the parameter list.
 
-macOS: universal Apple silicon/Intel build (arm64 and x86_64), macOS 11 or later. Plugin Manager package: VST3, AU, CLAP, LV2 and PACE-signed AAX. This plugin ships no Standalone app. Windows and Linux builds are listed only after their native builds and tests pass on their own machines.
+- **macOS:** universal Apple silicon/Intel `.pkg` installer (arm64 and x86_64, macOS 11 or later): VST3, AU, CLAP, LV2 and PACE-signed AAX. Developer ID signed, Apple notarized and stapled.
+- **Windows:** 64-bit x64 installer (`-windows-x64-setup.exe`, Windows 10 or later): VST3, CLAP and LV2 (unsigned).
+- **Linux:** 64-bit x86_64 archive (`-linux-x86_64.tar.gz`, glibc 2.35+, X11/Xwayland): VST3, CLAP and LV2.
+- This plugin ships no Standalone app.
 
 Approved binary downloads are published on the GitHub release page and through the OpenGrid Plugin Manager.
 

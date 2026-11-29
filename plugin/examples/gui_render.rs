@@ -2,7 +2,6 @@
 //! for compare.py to set against 1.5.3's renders.
 //!   cargo run --release --example gui_render -- <scenarios.txt> <out dir>
 
-#[cfg(target_os = "macos")]
 fn main() {
     use harmonic_compressor::editor::HcEditor;
     use harmonic_compressor::params::PARAMS;
@@ -77,6 +76,3 @@ fn main() {
         println!("{name} {}x{}", frame.width, frame.height);
     }
 }
-
-#[cfg(not(target_os = "macos"))]
-fn main() {}

@@ -2,6 +2,7 @@
 name = "harmonic-compressor"
 version = "1.6.0"
 edition = "2024"
+authors = ["Marcos Quirino Deida"]
 license = "MIT"
 rust-version = "1.85"
 description = "Harmonic Compressor: seven compressor models with ADAA harmonics, on OpenPluginSDK."
@@ -25,6 +26,8 @@ serde_json = "1"
 [features]
 # Own name and ids, to install beside the shipped plugin for host tests. Never ship it.
 test-identity = []
+# Use the portable software drawing backend even on macOS (Windows and Linux always use it).
+portable-gfx = []
 
 # PF-6
 [profile.release]

@@ -8,10 +8,7 @@ fn main() {
         eprintln!("usage: lv2_ttl <folder> <library stem>");
         std::process::exit(2);
     };
-    #[cfg(target_os = "macos")]
     let editor = Some(harmonic_compressor::editor::make_editor as _);
-    #[cfg(not(target_os = "macos"))]
-    let editor = None;
     if let Err(e) = openplugin::targets::lv2::write_bundle_for_editor(&HarmonicCompressor::default(), std::path::Path::new(dir), stem, editor) {
         eprintln!("{dir}: {e}");
         std::process::exit(1);
