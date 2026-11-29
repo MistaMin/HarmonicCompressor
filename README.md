@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-1.6.0-blue.svg)](VERSION)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Format](https://img.shields.io/badge/formats-VST3%20%7C%20AU%20%7C%20AAX%20%7C%20CLAP%20%7C%20LV2-brightgreen.svg)]()
-[![Platform](https://img.shields.io/badge/platform-macOS%20(Universal%20arm64%2Fx86__64)-lightgrey.svg)]()
+[![Platform](https://img.shields.io/badge/platform-macOS%20(Universal)%20%7C%20Windows%20(x64)%20%7C%20Linux%20(x86__64)-lightgrey.svg)]()
 
 Harmonic Compressor is a mastering-grade analogue dynamics processor and harmonic saturation plugin, written in Rust on [OpenPluginSDK](https://github.com/MistaMin/OpenPluginSDK). It combines seven meticulously modeled analogue compression circuits, continuous first-order Antiderivative Anti-Aliasing (ADAA) harmonic coloration, an integrated transient designer, PPM, RMS and VU meters, and an interactive real-time compression transfer curve display.
 
@@ -20,14 +20,17 @@ Harmonic Compressor is a mastering-grade analogue dynamics processor and harmoni
 - **Whole steps:** Threshold, Ratio, Knee, Makeup, the gains, the harmonics and the transient amounts move in whole dB, ratios and percent.
 - **External sidechain in every format,** including the Audio Unit's second input and the AAX key input.
 - **Oversampling** uses new anti-alias filters; 2x, 4x and 8x sound slightly different from 1.5.3.
+- **Windows and Linux builds** with the full editor via a portable software drawing backend (Inter lettering, SIL Open Font License 1.1).
 - The editor uses no CPU while nothing moves, and screen readers get every control's name and value.
 
 ## Download
 
-- **macOS (11 or later, Apple silicon and Intel):** [Harmonic-Compressor-1.6.0-macos.pkg](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-macos.pkg) ([SHA-256](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-macos.pkg.sha256)). The installer puts VST3, AU, CLAP, LV2 and AAX in the standard plug-in folders and the manual and licences in `/Library/Application Support/Harmonic Compressor`. It is signed with a Developer ID and notarized by Apple; the AAX is PACE-signed for Pro Tools.
-- **User manual:** [HarmonicCompressor-1.6.0-User-Manual.pdf](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/HarmonicCompressor-1.6.0-User-Manual.pdf)
+- **macOS (11 or later, Apple silicon and Intel):** [Harmonic-Compressor-1.6.0-macos.pkg](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-macos.pkg) ([SHA-256](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-macos.pkg.sha256)). Installs VST3, AU, CLAP, LV2 and AAX in `/Library/...` and the manual and licences in `/Library/Application Support/Harmonic Compressor`. Developer ID signed and Apple notarized; AAX is PACE-signed for Pro Tools.
+- **Windows (10 or later, 64-bit x64):** [Harmonic-Compressor-1.6.0-windows-x64-setup.exe](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-windows-x64-setup.exe) ([SHA-256](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-windows-x64-setup.exe.sha256)). Installs VST3, CLAP and LV2 in `Common Files` and the manual and licences in `Program Files\OpenGrid\Harmonic Compressor`. The Windows installer is currently unsigned.
+- **Linux (x86_64, glibc 2.35+, X11/Xwayland):** [Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz) ([SHA-256](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz.sha256)). Contains `usr/lib/vst3`, `usr/lib/clap`, `usr/lib/lv2`, and documentation and licences under `usr/share/doc/harmonic-compressor`.
+- **User manual:** [HarmonicCompressor-1.6.0-User-Manual.pdf](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/HarmonicCompressor-1.6.0-User-Manual.pdf) ([SHA-256](https://github.com/MistaMin/HarmonicCompressor/releases/download/v1.6.0/HarmonicCompressor-1.6.0-User-Manual.pdf.sha256))
 - All releases: [GitHub Releases](https://github.com/MistaMin/HarmonicCompressor/releases). Also available through the OpenGrid Plugin Manager.
-- Not available yet: Windows and Linux builds, a Standalone app, and an AudioSuite version of the AAX. Tested hosts for 1.6.0: REAPER (VST3, AU, CLAP, LV2, each with an external sidechain); Pro Tools, Logic and Studio One were not tested with this version.
+- Not shipped: a Standalone app, an AudioSuite version of the AAX, and Windows/Linux AAX. Tested hosts for 1.6.0: REAPER on macOS (VST3, AU, CLAP, LV2, each with an external sidechain) and REAPER on Linux (CLAP, VST3); Pro Tools, Logic, Studio One and Windows DAWs were not interactively tested with this version (Windows VST3/CLAP passed `pluginval` strictness 10 including editor tests and `clap-validator`).
 
 ## Highlights & Features
 
@@ -57,7 +60,7 @@ Harmonic Compressor is a mastering-grade analogue dynamics processor and harmoni
   - Movable, collapsible modules inside the plugin window.
 - **Meters:** PPM, RMS or VU on input and output, with whole-number readouts and an auto-scaling gain-reduction display.
 - **Zero Latency:** Native 0 samples latency at 1x oversampling, ideal for tracking.
-- **Multi-Format:** Ships as **VST3, AU, AAX Native (PACE Eden Signed), CLAP and LV2** (Universal Apple Silicon arm64 & Intel x86_64). No Standalone app is shipped.
+- **Multi-Format:** Ships as **VST3, AU, AAX Native (PACE Eden Signed), CLAP and LV2** on macOS (Universal Apple Silicon arm64 & Intel x86_64), and **VST3, CLAP and LV2** on Windows (x64) and Linux (x86_64). No Standalone app is shipped.
 
 ## Building from Source
 
@@ -78,7 +81,7 @@ VST3_SDK=/path/to/vst3sdk AU_SDK=/path/to/AudioUnitSDK AAX_SDK=/path/to/aax-sdk-
   --out dist
 ```
 
-Leave a format out of `--formats` when you do not have its SDK. The SDK revision of each release build is recorded in its QA folder (1.6.0: [`qa/2026-11-27-release-1.6.0/`](qa/2026-11-27-release-1.6.0)). The editor is macOS only for now.
+Leave a format out of `--formats` when you do not have its SDK. The SDK revision of each release build is recorded in its QA folder (1.6.0: [`qa/2026-11-27-release-1.6.0/`](qa/2026-11-27-release-1.6.0)). On macOS the editor uses CoreGraphics by default (pass `--features portable-gfx` to test the software backend on macOS); on Windows and Linux the portable software backend is selected automatically (see `.github/workflows/native-builds.yml`).
 
 `Source/` and `CMakeLists.txt` are the JUCE version, 1.5.3. They are kept as the reference the port was checked against (`qa/2026-11-26-rust-port/`) and are no longer what the release is built from.
 
@@ -96,6 +99,6 @@ A color user manual with model descriptions, signal flow and all 27 host paramet
 ## Licensing & Compliance
 
 - **Plugin Code:** Open-source under the [MIT License](LICENSE), copyright Marcos Quirino Deida.
-- **Official binaries:** freeware under [LICENSE-BINARIES.txt](LICENSE-BINARIES.txt); third-party notices in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-- **Framework:** Built on [OpenPluginSDK](https://github.com/MistaMin/OpenPluginSDK) (MIT or Apache-2.0) and the format SDKs listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-- **Trademarks:** AAX and Pro Tools are trademarks of Avid Technology, Inc. VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units, Logic and macOS are trademarks of Apple Inc.
+- **Official binaries:** freeware under [LICENSE-BINARIES.txt](LICENSE-BINARIES.txt); full third-party notices in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [`Licenses/third-party/`](Licenses/third-party).
+- **Framework & Third-Party Components:** Built on [OpenPluginSDK](https://github.com/MistaMin/OpenPluginSDK) (MIT or Apache-2.0), GoodLookinDri (MIT), the format SDKs listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), Rust crates (MIT, Apache-2.0, Zlib, BSD-2-Clause, Unlicense, Unicode-3.0), and bundled Inter and Source Sans Pro fonts on Windows and Linux (SIL Open Font License 1.1).
+- **Trademarks:** AAX and Pro Tools are trademarks of Avid Technology, Inc. VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Units, Logic and macOS are trademarks of Apple Inc. Source is a trademark of Adobe Systems Incorporated. Windows is a trademark of Microsoft Corporation. Linux is the registered trademark of Linus Torvalds.
