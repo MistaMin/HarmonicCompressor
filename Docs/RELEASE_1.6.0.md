@@ -46,9 +46,9 @@ Run `Harmonic-Compressor-1.6.0-windows-x64-setup.exe` (currently unsigned). It l
 - LV2 to `C:\Program Files\Common Files\LV2\HarmonicCompressor.lv2`;
 - the manual and licences to `C:\Program Files\OpenGrid\Harmonic Compressor`.
 
-### Linux (64-bit x86_64, glibc 2.35+, X11/Xwayland)
+### Linux (64-bit x86_64, X11/Xwayland)
 
-Extract `Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz`. It contains:
+Extract `Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz` (broad compatibility, glibc 2.35+) or `Harmonic-Compressor-1.6.0-linux-x86_64-omarchy.tar.gz` (native Omarchy / Arch build, glibc 2.44+). Each contains:
 
 - `usr/lib/vst3/Harmonic Compressor.vst3` (copy to `~/.vst3` or `/usr/lib/vst3`);
 - `usr/lib/clap/Harmonic Compressor.clap` (copy to `~/.clap` or `/usr/lib/clap`);
@@ -69,17 +69,14 @@ No Standalone app is included on any platform.
   - On the same source under a test identity:
     - auval and pluginval (AU, strictness 10): SUCCESS; auval lists two input buses, the second named "Sidechain".
     - REAPER 7.80 with AU, VST3, CLAP and LV2: 9 of 9 checks each, plus external sidechain ducking in all four formats.
-- **Windows x64 (commit `3efc181`, GitHub Actions run `46207878504` on `windows-2022`, also verified natively on Windows 11):**
+- **Windows x64 (built natively on Windows 11 x64 from `v1.6.0` / `7d00cee`, `rustc 1.100.0`, Inno Setup 6.7.3; also verified on GitHub Actions run `46207878504`):**
   - `cargo test --release` (41 unit tests, conformance, every parameter, host behaviour, 7 meter tests): PASS.
   - pluginval 1.0.4, VST3, strictness 10, with editor tests: SUCCESS.
   - clap-validator 0.4.1: 32 passed, 0 failed, 1 warning (scan time), 11 skipped.
-  - Live Win32 editor window screenshot captured and inspected (1:1 at 100% DPI on CI and 150% DPI on Windows 11).
-- **Linux x86_64 (commit `3efc181`, GitHub Actions run `46207878504` on `ubuntu-22.04`, `GLIBC_2.35`, also verified natively on x86_64 Linux):**
-  - `cargo test --release` (41 unit tests, conformance, every parameter, host behaviour, 7 meter tests): PASS.
-  - `lv2_validate`: 0 errors among 99 files.
-  - pluginval 1.0.4, VST3, strictness 10, with editor tests: SUCCESS.
-  - clap-validator 0.4.1: 34 passed, 0 failed, 0 warnings, 10 skipped.
-  - Live X11 editor window screenshot captured and inspected under 24-bit Xvfb; CLAP and VST3 editors opened and inspected in REAPER 7.86 on Linux.
+  - Live Win32 editor window screenshot captured and inspected (150% DPI natively on Windows 11 and 100% DPI on CI).
+- **Linux x86_64:**
+  - Broad-compatibility archive (`Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz`, `GLIBC_2.35`, built on `ubuntu-22.04` in GitHub Actions run `46207878504`): `cargo test --release` PASS, `lv2_validate` 0 errors among 99 files, `pluginval` strictness 10 SUCCESS, `clap-validator` 34 passed / 0 failed / 0 warnings, live X11 editor screenshot under 24-bit Xvfb inspected.
+  - Native Omarchy/Arch archive (`Harmonic-Compressor-1.6.0-linux-x86_64-omarchy.tar.gz`, `GLIBC_2.44`, built natively on Omarchy Linux x86_64 from `v1.6.0` / `7d00cee`, `rustc 1.100.0`): `cargo test --release` PASS, `lv2_validate` 0 errors among 84 files, `pluginval` strictness 10 SUCCESS, `clap-validator` 33 passed / 0 failed / 1 warning (scan time); CLAP and VST3 editors opened and inspected in REAPER 7.86 on Linux.
 
 ## Known limits
 
@@ -96,7 +93,8 @@ Harmonic Compressor source code is MIT licensed (copyright Marcos Quirino Deida)
 ## Files
 
 - `Harmonic-Compressor-1.6.0-macos.pkg` (14,417,429 bytes) and `.sha256`
-- `Harmonic-Compressor-1.6.0-windows-x64-setup.exe` (3,333,950 bytes) and `.sha256`
-- `Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz` (7,908,399 bytes) and `.sha256`
+- `Harmonic-Compressor-1.6.0-windows-x64-setup.exe` (3,336,380 bytes, built natively on Windows 11) and `.sha256`
+- `Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz` (7,908,399 bytes, glibc 2.35+) and `.sha256`
+- `Harmonic-Compressor-1.6.0-linux-x86_64-omarchy.tar.gz` (8,177,909 bytes, native Omarchy/Arch build, glibc 2.44+) and `.sha256`
 - `HarmonicCompressor-1.6.0-User-Manual.pdf` (8,053,684 bytes) and `.sha256`
 - `opengrid-manifest.json` (Plugin Manager manifest, schema 2, all three platforms)

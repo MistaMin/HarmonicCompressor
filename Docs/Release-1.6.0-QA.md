@@ -28,21 +28,28 @@ verified and published on 2026-11-29 (tag `v1.6.0`, GitHub Release). Release tex
   - On the same source under a test identity: auval and pluginval AU SUCCESS; REAPER 7.80 AU, VST3,
     CLAP and LV2 9/9 each; external sidechain in REAPER in all four.
 - **Windows x64:** VST3, CLAP, LV2 with portable software editor (Inter and Source Sans Pro, SIL OFL 1.1).
-  - Built from commit `3efc181` on OpenPluginSDK `main` `247999b` (GitHub Actions run `46207878504`,
-    `windows-2022`; also built and validated natively on Windows 11).
+  - Built natively on Windows 11 x64 (`10.0.26200.0`, `rustc 1.100.0`, Inno Setup 6.7.3) from clean
+    checkout of `v1.6.0` (`7d00cee`) on OpenPluginSDK `main` `247999b` (also built and validated on
+    GitHub Actions run `46207878504`).
   - `cargo test --release` (41 unit tests, conformance, every_param, host_behaviour, 7 meter tests):
-    PASS; pluginval VST3 strictness 10 with editor tests SUCCESS; clap-validator 32 passed, 0 failed,
-    1 warning (scan time); live Win32 editor screenshot inspected.
-  - `Harmonic-Compressor-1.6.0-windows-x64-setup.exe` (unsigned): 3,333,950 bytes, SHA-256
-    `8b28c4c1c5f5625e2b7a4a254a0334a88186bab5c67f30df9a8fee91c6ba8f97`.
-- **Linux x86_64:** VST3, CLAP, LV2 with portable software editor (`GLIBC_2.35`, X11/Xwayland).
-  - Built from commit `3efc181` on OpenPluginSDK `main` `247999b` (GitHub Actions run `46207878504`,
-    `ubuntu-22.04`; also built, validated and opened in REAPER 7.86 CLAP/VST3 natively on x86_64 Linux).
-  - `cargo test --release` PASS; `lv2_validate` 0 errors among 99 files; pluginval VST3 strictness 10
-    with editor tests SUCCESS; clap-validator 34 passed, 0 failed, 0 warnings; live X11 editor
-    screenshot inspected.
-  - `Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz`: 7,908,399 bytes, SHA-256
+    PASS; pluginval VST3 strictness 10 with editor tests SUCCESS (desktop session); clap-validator
+    32 passed, 0 failed, 1 warning (scan time); live Win32 editor screenshots inspected.
+  - `Harmonic-Compressor-1.6.0-windows-x64-setup.exe` (unsigned): 3,336,380 bytes, SHA-256
+    `24e25cad2b368a5427a370a7ae91b70dc08e730d80474dc499234120a6cf0d22`.
+- **Linux x86_64:** VST3, CLAP, LV2 with portable software editor (X11/Xwayland).
+  - Broad-compatibility archive (`GLIBC_2.35`, built from `3efc181` on `ubuntu-22.04`, GitHub
+    Actions run `46207878504`): `cargo test --release` PASS; `lv2_validate` 0 errors among 99 files;
+    pluginval VST3 strictness 10 with editor tests SUCCESS; clap-validator 34 passed, 0 failed, 0
+    warnings; live X11 editor screenshot inspected.
+    `Harmonic-Compressor-1.6.0-linux-x86_64.tar.gz`: 7,908,399 bytes, SHA-256
     `74cc1843eb6c106d2f19bf883ec1f6a38a399319aa71872dd71683d1ef2c37f0`.
+  - Native Omarchy/Arch archive (`GLIBC_2.44`, built natively on Omarchy Linux x86_64 from clean
+    checkout of `v1.6.0` / `7d00cee`, `rustc 1.100.0`): `cargo test --release` PASS; `lv2_validate`
+    0 errors among 84 files; pluginval VST3 strictness 10 with editor tests SUCCESS; clap-validator
+    33 passed, 0 failed, 1 warning (scan time); CLAP and VST3 editors opened and inspected in
+    REAPER 7.86 on Linux.
+    `Harmonic-Compressor-1.6.0-linux-x86_64-omarchy.tar.gz`: 8,177,909 bytes, SHA-256
+    `570b99960645d179e54ef8b358e8de3130e9c634ed26e5b3a7d7176f6e0672f5`.
 
 ## Not done
 
