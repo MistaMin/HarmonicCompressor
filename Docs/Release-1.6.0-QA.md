@@ -12,8 +12,7 @@ Status: macOS 1.6.0 built, signed, notarized and verified on 2026-11-28 as a sin
   replaces the build of 2026-11-27 (same plugin source, the SDK's earlier `main` plus the two fixes that
   are now merged); every check here was run again on the new files.
 - Test list on that commit: full tier 6 of 6 passed (realtime lint, clippy, tests, soak, strict fuzz,
-  benchmark against the baseline). The soak at 200 seeds is running on it (it passed
-  on the same plugin source on 2026-11-27).
+  benchmark against the baseline). The soak at 200 seeds passed on it (6923 s).
 - Developer ID signatures with hardened runtime on every format; AAX PACE-signed (product GUID
   `56C67100-D558-11F1-804C-005056928F3B`, as 1.5.3).
 - Installer signed with Developer ID Installer, notarized (submission
