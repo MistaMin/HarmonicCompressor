@@ -1341,7 +1341,14 @@ impl HcEditor {
         if last_global != global || last_scale != scale {
             return None;
         }
-        Some((0..REGIONS.len()).filter(|&i| regions[i] != last_regions[i]).collect())
+        let changed: Vec<usize> = (0..REGIONS.len()).filter(|&i| regions[i] != last_regions[i]).collect();
+        // A menu open over the curve: the curve's cached underlay is copied over the menu whenever
+        // the curve repaints, so any change repaints the whole editor while a menu is up. The menu's
+        // open, hover and close are in the global digest, so they repaint everything above.
+        if self.popup.is_some() && !changed.is_empty() {
+            return None;
+        }
+        Some(changed)
     }
 
     /// A region in editor points, a point wider on each side.
@@ -2043,6 +2050,39 @@ mod tests {
         assert!(!nodes.iter().any(|n| n.label == "Attack"), "closed modules are not listed");
     }
 
+    #[test]
+    fn a_menu_open_over_still_regions_repaints_nothing_until_something_moves() {
+        let (mut e, _) = editor();
+        e.render(2.0);
+        click(&mut e, 520.0, 22.0); // the MODEL selector
+        assert!(e.popup.is_some());
+        e.render(2.0);
+        assert_eq!(e.changed_regions(2.0), Some(vec![]), "an idle frame with the menu open paints nothing");
+        e.mouse_move(480.0, 50.0); // hover an item: the menu's highlight is in the global digest
+        assert!(e.changed_regions(2.0).is_none(), "a hover repaints the whole editor");
+        e.render(2.0);
+        click(&mut e, 300.0, 300.0); // closing the menu: a full repaint, so no remnant stays
+        assert!(e.popup.is_none());
+        assert!(e.changed_regions(2.0).is_none(), "closing repaints the whole editor");
+    }
+
+    #[test]
+    fn a_menu_open_over_a_moving_curve_repaints_everything() {
+        use openplugin::prelude::Plugin;
+        let mut plugin = crate::HarmonicCompressor::default();
+        plugin.prepare(48000.0, 1600, 2);
+        let mut e = HcEditor::new(EditorHost::detached());
+        e.bind(plugin.editor_state());
+        e.render(2.0);
+        click(&mut e, 520.0, 22.0);
+        e.render(2.0);
+        let mut l: Vec<f32> = (0..1600).map(|n| 0.4 * (n as f32 * 0.05).sin()).collect();
+        let mut r = l.clone();
+        plugin.process(&mut [l.as_mut_slice(), r.as_mut_slice()], 1600);
+        e.tick(1.0 / 30.0);
+        assert!(e.changed_regions(2.0).is_none(), "a moving region with the menu open repaints everything");
+    }
+
     /// Repainting only the changed regions (with the history field's cached underlay) gives the same
     /// pixels as painting everything, to CoreGraphics' gradient dither: it depends on the area being
     /// repainted (as in 1.5.3's own partial repaints), one level per gradient, two where the header deck's
@@ -2064,6 +2104,9 @@ mod tests {
             let mut r = l.clone();
             plugin.process(&mut [l.as_mut_slice(), r.as_mut_slice()], 1600);
             e.tick(1.0 / 30.0);
+            if frame == 20 {
+                click(&mut e, 520.0, 22.0); // a menu open over the curve for the rest of the run
+            }
             if frame == 40 {
                 e.mouse_move(160.0, 710.0); // hover a knob: the knob bar repaints too
             }
