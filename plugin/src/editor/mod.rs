@@ -1336,6 +1336,11 @@ impl HcEditor {
 
     /// The regions that changed since the last frame, or `None` when everything must be painted.
     fn changed_regions(&self, scale: f32) -> Option<Vec<usize>> {
+        // A menu open over the curve: the curve's cached underlay would paint over it every frame,
+        // so the whole editor repaints while a menu is up.
+        if self.popup.is_some() {
+            return None;
+        }
         let (global, regions) = self.digests();
         let (last_global, last_regions, last_scale) = self.painted?;
         if last_global != global || last_scale != scale {
