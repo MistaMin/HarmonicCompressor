@@ -2050,10 +2050,6 @@ mod tests {
         assert!(!nodes.iter().any(|n| n.label == "Attack"), "closed modules are not listed");
     }
 
-    /// Repainting only the changed regions (with the history field's cached underlay) gives the same
-    /// pixels as painting everything, to CoreGraphics' gradient dither: it depends on the area being
-    /// repainted (as in 1.5.3's own partial repaints), one level per gradient, two where the header deck's
-    /// translucent gradient lies over the chassis gradient.
     #[test]
     fn a_menu_open_over_still_regions_repaints_nothing_until_something_moves() {
         let (mut e, _) = editor();
@@ -2087,6 +2083,10 @@ mod tests {
         assert!(e.changed_regions(2.0).is_none(), "a moving region with the menu open repaints everything");
     }
 
+    /// Repainting only the changed regions (with the history field's cached underlay) gives the same
+    /// pixels as painting everything, to CoreGraphics' gradient dither: it depends on the area being
+    /// repainted (as in 1.5.3's own partial repaints), one level per gradient, two where the header deck's
+    /// translucent gradient lies over the chassis gradient.
     #[test]
     fn partial_repaints_equal_a_whole_repaint() {
         use openplugin::prelude::Plugin;
